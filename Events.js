@@ -130,61 +130,48 @@ const Events = function (supported_events) {
             },
 
             remove: function (arr_events) {
-                const parent = this;
+                let parent = this;
 
                 if (arr_events === undefined) {
                     arr_events = [];
-
-                    for (const [event_name, namespaces] of Object.entries(events)) {
-                        for (const [event_namespace, tags] of Object.entries(namespaces)) {
-                            if (tag_id === null) {
-                                if (Object.keys(tags).length) {
-                                    arr_events.push(
-                                        event_namespace
-                                            ? `${event_name}.${event_namespace}`
-                                            : event_name
-                                    );
+                    for (const event_name in events) {
+                        for (const event_namespace in events[event_name]) {
+                            if (tag === null) {
+                                for (const current_tag_id in events[event_name][event_namespace]) {
+                                    if (event_namespace) {
+                                        arr_events.push(`${event_name}.${event_namespace}`);
+                                    } else {
+                                        arr_events.push(event_name);
+                                    }
                                 }
-                            } else if (tags[tag_id]) {
-                                arr_events.push(
-                                    event_namespace
-                                        ? `${event_name}.${event_namespace}`
-                                        : event_name
-                                );
+                            } else if (events[event_name][event_namespace][tag_id]) {
+                                if (event_namespace) {
+                                    arr_events.push(`${event_name}.${event_namespace}`);
+                                } else {
+                                    arr_events.push(event_name);
+                                }
                             }
                         }
                     }
                 }
 
-                for (const event of makeArray(arr_events)) {
-                    if (!event) continue;
+                [].forEach.call(makeArray(arr_events), function (event) {
+                    if (!event) return;
 
-                    const [event_name, ...namespace_parts] = event.split('.');
-                    const event_namespace = namespace_parts.join('.');
+                    let event_parts = event.split('.'),
+                        event_name = event_parts[0],
+                        event_namespace = event_parts.slice(1).join('.');
 
                     if (!event_namespace) {
                         events[event_name] = {};
-                        continue;
-                    }
-
-                    if (!events[event_name]?.[event_namespace]) continue;
-
-                    if (tag_id === null) {
-                        delete events[event_name][event_namespace];
                     } else {
-                        delete events[event_name][event_namespace][tag_id];
-
-                        // Clean up empty namespaces
-                        if (!Object.keys(events[event_name][event_namespace]).length) {
-                            delete events[event_name][event_namespace];
+                        if (!events[event_name][event_namespace]) {
+                            events[event_name][event_namespace] = {};
                         }
+                        events[event_name][event_namespace][tag_id] = [];
                     }
 
-                    // Clean up empty event names
-                    if (!Object.keys(events[event_name]).length) {
-                        delete events[event_name];
-                    }
-                }
+                });
 
                 // delete unused tags
                 for (const [tag, tag_id] of tags) {
@@ -201,6 +188,79 @@ const Events = function (supported_events) {
 
                 return parent;
             }
+
+            // remove: function (arr_events) {
+            //     const parent = this;
+
+            //     if (arr_events === undefined) {
+            //         arr_events = [];
+
+            //         for (const [event_name, namespaces] of Object.entries(events)) {
+            //             for (const [event_namespace, tags] of Object.entries(namespaces)) {
+            //                 if (tag_id === null) {
+            //                     if (Object.keys(tags).length) {
+            //                         arr_events.push(
+            //                             event_namespace
+            //                                 ? `${event_name}.${event_namespace}`
+            //                                 : event_name
+            //                         );
+            //                     }
+            //                 } else if (tags[tag_id]) {
+            //                     arr_events.push(
+            //                         event_namespace
+            //                             ? `${event_name}.${event_namespace}`
+            //                             : event_name
+            //                     );
+            //                 }
+            //             }
+            //         }
+            //     }
+
+            //     for (const event of makeArray(arr_events)) {
+            //         if (!event) continue;
+
+            //         const [event_name, ...namespace_parts] = event.split('.');
+            //         const event_namespace = namespace_parts.join('.');
+
+            //         if (!event_namespace) {
+            //             events[event_name] = {};
+            //             continue;
+            //         }
+
+            //         if (!events[event_name]?.[event_namespace]) continue;
+
+            //         if (tag_id === null) {
+            //             delete events[event_name][event_namespace];
+            //         } else {
+            //             delete events[event_name][event_namespace][tag_id];
+
+            //             // Clean up empty namespaces
+            //             if (!Object.keys(events[event_name][event_namespace]).length) {
+            //                 delete events[event_name][event_namespace];
+            //             }
+            //         }
+
+            //         // Clean up empty event names
+            //         if (!Object.keys(events[event_name]).length) {
+            //             delete events[event_name];
+            //         }
+            //     }
+
+            //     // delete unused tags
+            //     for (const [tag, tag_id] of tags) {
+            //         const exists = Object.values(events).some(namespaces =>
+            //             Object.values(namespaces).some(event_tags =>
+            //                 Object.prototype.hasOwnProperty.call(event_tags, tag_id)
+            //             )
+            //         );
+
+            //         if (!exists) {
+            //             tags.delete(tag);
+            //         }
+            //     }
+
+            //     return parent;
+            // }
         };
     };
 
